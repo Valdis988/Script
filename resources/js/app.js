@@ -1,3 +1,6 @@
+import './bootstrap';
+import Alpine from 'alpinejs';
+
 import $ from 'jquery';
 import select2 from 'select2';
 import 'select2/dist/css/select2.css';
@@ -33,3 +36,6 @@ $('#vet-services').bootstrapDualListbox({
     infoText: 'Усього {0}',
     filterPlaceHolder: 'Пошук',
 });
+
+window.Alpine = Alpine;
+Alpine.start();

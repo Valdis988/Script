@@ -44,7 +44,10 @@
 
         nav {
             display: flex;
-            gap: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px 25px;
         }
 
         nav a {
@@ -58,6 +61,28 @@
         }
 
         nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Кнопка «Вийти» оформлена як пункт меню */
+        nav form {
+            margin: 0;
+        }
+
+        .nav-logout {
+            background: none;
+            border: none;
+            color: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-logout:hover {
             background-color: rgba(255, 255, 255, 0.2);
         }
 
@@ -219,6 +244,25 @@
         <a href="{{ url('/contact') }}">Контакти</a>
         <a href="{{ route('country.index') }}">Країни</a>
         <a href="{{ route('stats.pages') }}">Статистика</a>
+
+        @auth
+            <a href="{{ route('veterinarians.admin') }}">Керування ветеринарами</a>
+            <a href="{{ route('blog.admin') }}">Керування блогом</a>
+            <a href="{{ route('users.index') }}">Користувачі</a>
+            <a href="{{ route('profile.edit') }}">Мій профіль</a>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="nav-logout">
+                    Вийти ({{ auth()->user()->name }})
+                </button>
+            </form>
+        @endauth
+
+        @guest
+            <a href="{{ route('login') }}">Увійти</a>
+            <a href="{{ route('register') }}">Реєстрація</a>
+        @endguest
     </nav>
 </header>
 
