@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CabinetController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\ProfileController;
@@ -14,18 +15,21 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| ЗАХИЩЕНІ МАРШРУТИ
+| ЗАХИЩЕНІ МАРШРУТИ (потрібен вхід; конкретні права перевіряють політики)
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+
+    // Електронний кабінет
+    Route::get('/cabinet', [CabinetController::class, 'index'])->name('cabinet');
 
     // Профіль
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Керування ветеринарами
+    // Керування ветеринарами (VeterinarianPolicy)
     Route::get('/veterinarians/admin', [VeterinarianController::class, 'admin'])
         ->name('veterinarians.admin');
     Route::get('/veterinarians/{veterinarian}/services', [VeterinarianServiceController::class, 'edit'])
@@ -35,19 +39,35 @@ Route::middleware('auth')->group(function () {
     Route::resource('veterinarians', VeterinarianController::class)
         ->except(['index', 'show']);
 
-    // Керування країнами
-    Route::resource('country', CountryController::class)
-        ->except(['index', 'show']);
-
-    // Керування блогом
+    // Керування блогом (BlogPolicy)
     Route::get('/blog/admin', [BlogController::class, 'admin'])->name('blog.admin');
     Route::get('/blog/{blog}/tags', [BlogController::class, 'tags'])->name('blog.tags');
     Route::post('/blog/{blog}/tags', [BlogController::class, 'tagsStore'])->name('blog.tags.store');
     Route::resource('blog', BlogController::class)->except(['index', 'show']);
 
-    // Фільтри та користувачі
+    // Фільтри
     Route::resource('filters', FilterController::class)->except(['show']);
+});
+
+
+Route::middleware(['auth', 'permission:manageCountries'])->group(function () {
+    Route::resource('country', CountryController::class)
+        ->except(['index', 'show']);
+});
+
+
+Route::middleware(['auth', 'permission:viewStats'])->group(function () {
+    Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
+    Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
+    Route::get('/stats/veterinarians', [StatsController::class, 'veterinarians'])->name('stats.veterinarians');
+});
+
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 });
 
 /*
@@ -77,9 +97,5 @@ Route::post('/entry', [SiteController::class, 'entryStore'])->name('entry.store'
 Route::get('/booking', [SiteController::class, 'booking'])->name('booking.form');
 Route::post('/booking', [SiteController::class, 'bookingStore'])->name('booking.store');
 
-Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
-Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
-Route::get('/stats/veterinarians', [StatsController::class, 'veterinarians'])->name('stats.veterinarians');
-
-// Маршрути входу, реєстрації, виходу (Breeze)
+// Маршрути входу, реєстрації, виходу
 require __DIR__ . '/auth.php';

@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\VeterinarianRequest;
-use App\Models\Veterinarian;
-use Illuminate\Http\Request;
 use App\Models\Service;
+use App\Models\Veterinarian;
 use App\Queries\VeterinarianFilter;
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class VeterinarianController extends Controller
 {
@@ -32,11 +32,15 @@ class VeterinarianController extends Controller
 
     public function create()
     {
+        Gate::authorize('create', Veterinarian::class);
+
         return view('veterinarians.create');
     }
 
     public function store(VeterinarianRequest $request)
     {
+        Gate::authorize('create', Veterinarian::class);
+
         Veterinarian::create($request->validated());
 
         return redirect()
@@ -51,20 +55,26 @@ class VeterinarianController extends Controller
 
     public function edit(Veterinarian $veterinarian)
     {
+        Gate::authorize('update', $veterinarian);
+
         return view('veterinarians.edit', compact('veterinarian'));
     }
 
     public function update(VeterinarianRequest $request, Veterinarian $veterinarian)
     {
+        Gate::authorize('update', $veterinarian);
+
         $veterinarian->update($request->validated());
 
         return redirect()
-            ->route('veterinarians.index')
+            ->route('veterinarians.show', $veterinarian)
             ->with('success', 'Дані ветеринара оновлено.');
     }
 
     public function destroy(Veterinarian $veterinarian)
     {
+        Gate::authorize('delete', $veterinarian);
+
         $veterinarian->delete();
 
         return redirect()
@@ -74,6 +84,8 @@ class VeterinarianController extends Controller
 
     public function admin(Request $request, VeterinarianFilter $filter)
     {
+        Gate::authorize('viewAny', Veterinarian::class);
+
         $input = $request->validate([
             'name'           => ['nullable', 'string', 'max:100'],
             'specialization' => ['nullable', 'string', 'max:255'],
@@ -84,9 +96,8 @@ class VeterinarianController extends Controller
 
         $veterinarians = $filter->apply($input)
             ->paginate(10)
-            ->withQueryString();      // зберігає пошук і сортування між сторінками
+            ->withQueryString();
 
-        // Список послуг для випадаючого списку: id => назва (з перекладів)
         $services = Service::with('translations')
             ->get()
             ->mapWithKeys(fn ($s) => [$s->id => $s->name ?? 'Послуга #' . $s->id])
@@ -94,5 +105,4 @@ class VeterinarianController extends Controller
 
         return view('veterinarians.admin', compact('veterinarians', 'services'));
     }
-
 }

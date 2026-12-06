@@ -23,11 +23,11 @@
         @endif
     </form>
 
-    @auth
+    @can('create', App\Models\Veterinarian::class)
         <p>
             <a class="btn" href="{{ route('veterinarians.create') }}">Додати ветеринара</a>
         </p>
-    @endauth
+    @endcan
 
     <div class="vet-grid">
         @forelse ($veterinarians as $veterinarian)
@@ -40,19 +40,24 @@
                 <p class="vet-position">{{ $veterinarian->position }}</p>
                 <p>Спеціалізація: {{ $veterinarian->specialization }}. Досвід: {{ $veterinarian->experience_years }} р.</p>
 
-                @auth
+                @canany(['update', 'delete'], $veterinarian)
                     <div class="actions">
-                        <a href="{{ route('veterinarians.edit', $veterinarian) }}">Редагувати</a>
-                        <a href="{{ route('veterinarians.services.edit', $veterinarian) }}">Послуги</a>
-                        <form method="POST"
-                              action="{{ route('veterinarians.destroy', $veterinarian) }}"
-                              onsubmit="return confirm('Видалити цього ветеринара?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit">Видалити</button>
-                        </form>
+                        @can('update', $veterinarian)
+                            <a href="{{ route('veterinarians.edit', $veterinarian) }}">Редагувати</a>
+                            <a href="{{ route('veterinarians.services.edit', $veterinarian) }}">Послуги</a>
+                        @endcan
+
+                        @can('delete', $veterinarian)
+                            <form method="POST"
+                                  action="{{ route('veterinarians.destroy', $veterinarian) }}"
+                                  onsubmit="return confirm('Видалити цього ветеринара?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit">Видалити</button>
+                            </form>
+                        @endcan
                     </div>
-                @endauth
+                @endcanany
             </div>
         @empty
             <p>Ветеринарів не знайдено.</p>

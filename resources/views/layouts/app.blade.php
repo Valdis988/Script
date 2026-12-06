@@ -235,7 +235,7 @@
 <!-- Головне меню -->
 <header>
     <a href="{{ url('/') }}" class="logo">🐾 Вуса, Лапи, Хвіст</a>
-    <nav>
+    <    <nav>
         <a href="{{ url('/') }}">Головна</a>
         <a href="{{ url('/about') }}">Про нас</a>
         <a href="{{ route('services') }}">Послуги</a>
@@ -243,12 +243,26 @@
         <a href="{{ url('/booking') }}">Запис</a>
         <a href="{{ url('/contact') }}">Контакти</a>
         <a href="{{ route('country.index') }}">Країни</a>
-        <a href="{{ route('stats.pages') }}">Статистика</a>
+
+        @can('viewStats')
+            <a href="{{ route('stats.pages') }}">Статистика</a>
+        @endcan
 
         @auth
-            <a href="{{ route('veterinarians.admin') }}">Керування ветеринарами</a>
-            <a href="{{ route('blog.admin') }}">Керування блогом</a>
-            <a href="{{ route('users.index') }}">Користувачі</a>
+            <a href="{{ route('cabinet') }}">Кабінет</a>
+
+            @can('viewAny', App\Models\Veterinarian::class)
+                <a href="{{ route('veterinarians.admin') }}">Керування ветеринарами</a>
+            @endcan
+
+            @can('create', App\Models\Blog::class)
+                <a href="{{ route('blog.admin') }}">Керування блогом</a>
+            @endcan
+
+            @can('viewAny', App\Models\User::class)
+                <a href="{{ route('users.index') }}">Користувачі</a>
+            @endcan
+
             <a href="{{ route('profile.edit') }}">Мій профіль</a>
 
             <form method="POST" action="{{ route('logout') }}">

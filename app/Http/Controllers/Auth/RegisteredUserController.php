@@ -42,6 +42,9 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Lab 9: кожен новий користувач отримує роль автора
+        $user->assignRole('author');
+
         event(new Registered($user));
 
         Auth::login($user);
