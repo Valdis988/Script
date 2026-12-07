@@ -4,7 +4,9 @@
 
 @section('content')
     <h1>Адміністрування ветеринарів</h1>
-
+    @can('create', App\Models\Veterinarian::class)
+        <p><a href="{{ route('veterinarians.create') }}">Додати ветеринара</a></p>
+    @endcan
 
     <form method="GET" action="{{ route('veterinarians.admin') }}">
         <label for="name">ПІБ</label>
@@ -67,6 +69,7 @@
             <th>Послуги</th>
             <th>{{ $sortLink('servicesCount', 'Кількість послуг') }}</th>
             <th>{{ $sortLink('minPrice', 'Мін. ціна') }}</th>
+            <th>Дії</th>
         </tr>
         </thead>
         <tbody>
@@ -86,6 +89,14 @@
                 </td>
                 <td>{{ $vet->services_count }}</td>
                 <td>{{ $vet->services_min_price ?? '—' }}</td>
+                <td>
+                    @can('update', $vet)
+                        <a href="{{ route('veterinarians.edit', $vet) }}">Редагувати</a>
+                        <a href="{{ route('veterinarians.services.edit', $vet) }}">Послуги</a>
+                    @else
+                        —
+                    @endcan
+                </td>
             </tr>
         @empty
             <tr>

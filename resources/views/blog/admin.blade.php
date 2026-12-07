@@ -5,9 +5,11 @@
 @section('content')
     <h1>Адміністрування блогу</h1>
 
-    <p>
-        <a href="{{ route('blog.create') }}">Додати запис</a>
-    </p>
+    @can('create', App\Models\Blog::class)
+        <p>
+            <a href="{{ route('blog.create') }}">Додати запис</a>
+        </p>
+    @endcan
 
     <form method="GET" action="{{ route('blog.admin') }}">
         <label for="title">Заголовок</label>
@@ -107,16 +109,25 @@
                 </td>
                 <td>{{ $blog->dt_created->format('d.m.Y') }}</td>
                 <td>
-                    <a href="{{ route('blog.edit', $blog) }}">Редагувати</a>
+                    {{-- Lab 9: кнопки лише для тих, кому дозволено --}}
+                    @canany(['update', 'delete'], $blog)
+                        @can('update', $blog)
+                            <a href="{{ route('blog.edit', $blog) }}">Редагувати</a>
+                        @endcan
 
-                    <form method="POST"
-                          action="{{ route('blog.destroy', $blog) }}"
-                          style="display:inline"
-                          onsubmit="return confirm('Видалити запис?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit">Видалити</button>
-                    </form>
+                        @can('delete', $blog)
+                            <form method="POST"
+                                  action="{{ route('blog.destroy', $blog) }}"
+                                  style="display:inline"
+                                  onsubmit="return confirm('Видалити запис?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit">Видалити</button>
+                            </form>
+                        @endcan
+                    @else
+                        <span class="meta">—</span>
+                    @endcanany
                 </td>
             </tr>
         @empty

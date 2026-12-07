@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,6 +16,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Paginator::defaultView('vendor.pagination.simple');
+        Gate::before(function (User $user, string $ability, array $arguments = []) {
+            $target = $arguments[0] ?? null;
+
+            // Редагування й видалення користувачів вирішує UserPolicy (Case5)
+            if ($target instanceof User && in_array($ability, ['update', 'delete'], true)) {
+                return null;
+            }
+
+            return $user->hasRole('admin') ? true : null;   // саме null, НЕ false!
+        });
     }
 }

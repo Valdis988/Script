@@ -2,11 +2,16 @@
 @section('title', 'Довідник країн')
 @section('content')
     <h1>Довідник країн</h1>
-    <p>
-        <a href="{{ route('country.create') }}">
-            Додати країну
-        </a>
-    </p>
+
+    {{-- ДКР: керувати довідником може лише той, хто має дозвіл manageCountries (admin) --}}
+    @can('manageCountries')
+        <p>
+            <a href="{{ route('country.create') }}">
+                Додати країну
+            </a>
+        </p>
+    @endcan
+
     <table>
         <thead>
         <tr>
@@ -18,7 +23,7 @@
         </tr>
         </thead>
         <tbody>
-        @foreach ($countries as $i => $country)
+        @forelse ($countries as $i => $country)
             <tr>
                 <td>
                     {{ $countries->firstItem() + $i }}
@@ -37,12 +42,20 @@
                    }}
                 </td>
                 <td>
-                    <a href="{{ route('country.edit', $country) }}">
-                        Редагувати
-                    </a>
+                    @can('manageCountries')
+                        <a href="{{ route('country.edit', $country) }}">
+                            Редагувати
+                        </a>
+                    @else
+                        —
+                    @endcan
                 </td>
             </tr>
-        @endforeach
+        @empty
+            <tr>
+                <td colspan="5">Країн немає.</td>
+            </tr>
+        @endforelse
         </tbody>
     </table>
     {{ $countries->links() }}
